@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartCare Monitor</title>
+<style>
+:root{--ink:#0f1c2e;--mut:#5b6b80;--line:#e3e8ef;--bg:#f4f6f9;--card:#fff;--brand:#0f6e66;
+  --c:#64748b;--soft:#f1f4f8;--deep:#334155}
+body[data-level=green]{--c:#0f9d63;--soft:#e9f8f0;--deep:#0a6b43}
+body[data-level=yellow]{--c:#e59a00;--soft:#fff6dd;--deep:#855700}
+body[data-level=red]{--c:#d92d3a;--soft:#fdecee;--deep:#9c1620}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:12px;padding-bottom:10px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--brand);display:grid;place-items:center}
+h1{font-size:18px;margin:0;line-height:1.2}
+.sub{color:var(--mut);font-size:12.5px}
+.link{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+.link.on .dot{background:#0f9d63;animation:blink 1.6s infinite}
+.link.off .dot{background:#d92d3a}
+.link.demo .dot{background:#7c3aed}
+@keyframes blink{50%{opacity:.35}}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;padding:9px 14px;font:inherit;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+main{padding-top:18px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+h2{font-size:15px;margin:0 0 12px}
+.hero{display:grid;grid-template-columns:1fr 250px;gap:18px;background:var(--soft);border:1.5px solid var(--c);border-radius:20px;padding:22px;transition:background .4s,border-color .4s}
+.badge{display:inline-block;background:var(--c);color:#fff;font-weight:800;font-size:12px;border-radius:99px;padding:3px 12px;letter-spacing:.06em}
+.hero .title{font-size:34px;font-weight:800;color:var(--deep);margin:8px 0 4px;line-height:1.15}
+.hero p{margin:0;color:var(--ink)}
+.motor{background:#fff;border-radius:14px;padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.motor svg{width:54px;height:54px;color:var(--c)}
+.motor.buzz-yellow svg{animation:by 3s infinite}
+.motor.buzz-red svg{animation:br 3s infinite}
+@keyframes by{0%,4%,12%,16%,100%{transform:none}2%,14%{transform:translateX(-4px) rotate(-6deg)}3%,15%{transform:translateX(4px) rotate(6deg)}}
+@keyframes br{0%,100%{transform:none}4%,28%,52%{transform:translateX(-5px) rotate(-8deg)}8%,32%,56%{transform:translateX(5px) rotate(8deg)}12%,36%,60%{transform:translateX(-5px) rotate(-8deg)}16%,40%,64%{transform:none}}
+.motor b{font-size:14px}.motor span{font-size:12.5px;color:var(--mut)}
+.grid{display:grid;gap:12px;margin-top:14px}
+.todo ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:s}
+.todo li{counter-increment:s;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:11px 13px}
+.todo li::before{content:counter(s);display:block;font-weight:800;color:var(--c)}
+.urgent{margin-top:12px;background:var(--soft);color:var(--deep);border-radius:10px;padding:11px 14px;font-weight:600}
+.vitals{grid-template-columns:repeat(5,1fr)}
+.v{padding:14px}
+.v small{color:var(--mut);font-weight:600}
+.v .num{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}
+.v .num i{font-size:13px;font-style:normal;color:var(--mut);margin-left:3px}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:#eef1f5;color:#475569}
+.chip.green{background:#e9f8f0;color:#0a6b43}.chip.yellow{background:#fff0c7;color:#7a5000}.chip.red{background:#fdecee;color:#9c1620}
+.v svg{width:100%;height:34px;margin-top:8px;display:block}
+.v em{display:block;font-style:normal;font-size:11.5px;color:var(--mut);margin-top:4px}
+.levels{grid-template-columns:repeat(3,1fr)}
+.lv{border-top:5px solid;opacity:.72;transition:opacity .3s,box-shadow .3s}
+.lv.green{border-top-color:#0f9d63}.lv.yellow{border-top-color:#e59a00}.lv.red{border-top-color:#d92d3a}
+.lv.now{opacity:1;box-shadow:0 8px 24px rgba(15,28,46,.12)}
+.lv h3{margin:0 0 2px;font-size:16px}.lv p{margin:0 0 8px;color:var(--mut);font-size:13px}
+.lv ul{margin:0;padding-left:18px;font-size:13.5px}
+.lv .buzz{margin-top:10px;font-size:12.5px;font-weight:700}
+.demo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.btn[aria-pressed=true],.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.note{font-size:12.5px;color:var(--mut)}
+.banner{margin-bottom:12px;border-radius:12px;padding:11px 15px;background:#fff6dd;border:1px solid #e5b84a;font-weight:600;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:min(340px,100%)}
+footer{font-size:12px;color:var(--mut);text-align:center;padding:0 16px 26px}
+[hidden]{display:none!important}
+@media(max-width:980px){.vitals{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.levels{grid-template-columns:1fr}.vitals{grid-template-columns:repeat(2,1fr)}.hero .title{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-level="none">
+<header>
+  <div class="wrap top">
+    <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div>
+    <div><h1>SmartCare</h1><div class="sub">Wearable health and environment monitor</div></div>
+    <div class="link" id="link" role="status"><span class="dot"></span><span id="linkText">Connecting…</span></div>
+  </div>
+  <nav class="wrap" role="tablist">
+    <button role="tab" data-tab="monitor" aria-selected="true">Monitor</button>
+    <button role="tab" data-tab="history" aria-selected="false">History</button>
+    <button role="tab" data-tab="about" aria-selected="false">About and settings</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="tab-monitor">
+    <div class="banner" id="banner" hidden></div>
+    <div class="hero" aria-live="polite">
+      <div>
+        <span class="badge" id="badge">WAITING</span>
+        <div class="title" id="title">Connecting to the device</div>
+        <p id="why">Power the ESP32 and make sure its Wi-Fi is on.</p>
+      </div>
+      <div class="motor" id="motor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="3"/><path d="M3 9v6M21 9v6M11 17h2"/></svg>
+        <b id="motorTitle">Wristband motor</b>
+        <span id="motorText">No data yet</span>
+      </div>
+    </div>
+
+    <div class="grid"><div class="card todo"><h2>What to do now</h2><ol id="todo"></ol><div class="urgent" id="urgent" hidden></div></div></div>
+    <div class="grid vitals" id="vitals"></div>
+
+    <h2 style="margin:22px 0 0">The three alert levels</h2>
+    <div class="grid levels" id="levels"></div>
+
+    <div class="grid"><div class="card demo">
+      <b style="margin-right:6px">Presentation preview</b>
+      <button class="btn" data-demo="" aria-pressed="true">Live device</button>
+      <button class="btn" data-demo="green" aria-pressed="false">Green</button>
+      <button class="btn" data-demo="yellow" aria-pressed="false">Yellow</button>
+      <button class="btn" data-demo="red" aria-pressed="false">Red</button>
+      <span class="note">Preview shows made-up readings on screen only. It does not buzz the device.</span>
+    </div></div>
+  </section>
+
+  <section id="tab-history" hidden>
+    <div class="card">
+      <div class="demo" style="justify-content:space-between"><h2 style="margin:0">Alert history</h2>
+        <span><button class="btn" id="csv">Download readings (CSV)</button> <button class="btn" id="clear">Clear history</button></span></div>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Level</th><th>Reason</th></tr></thead><tbody id="events"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="tab-about" hidden>
+    <div class="card">
+      <div class="sub">EEE299.3 Junior Project</div>
+      <h2 style="font-size:20px">IoT-Based Smart Health and Environmental Monitoring System Using ESP32</h2>
+      <div class="scroll"><table>
+        <tr><th>Part</th><th>Job</th></tr>
+        <tr><td>ESP32 DevKit V1</td><td>Reads the sensors, decides the alert level, drives the motor and uploads data over Wi-Fi.</td></tr>
+        <tr><td>MAX30102</td><td>Heart rate and blood oxygen from the fingertip.</td></tr>
+        <tr><td>MAX30205</td><td>Skin surface temperature.</td></tr>
+        <tr><td>DHT11</td><td>Room temperature and humidity.</td></tr>
+        <tr><td>Vibration motor</td><td>Warns the wearer without needing a screen.</td></tr>
+      </table></div>
+    </div>
+    <div class="grid"><div class="card"><h2>Alert limits (Bangladesh winter)</h2><div class="scroll"><table>
+      <tr><th>Reading</th><th>Yellow</th><th>Red</th></tr>
+      <tr><td>Heart rate (BPM)</td><td>above 100 or below 50</td><td>above 130 or below 40</td></tr>
+      <tr><td>Blood oxygen</td><td>92% or lower</td><td>88% or lower</td></tr>
+      <tr><td>Skin temperature</td><td>29 to 31 °C, or 37.5 °C and above</td><td>38 °C and above</td></tr>
+      <tr><td>Room temperature</td><td>15 °C or lower, or 32 °C and above</td><td>35 °C and above with fast pulse or raised temperature</td></tr>
+      <tr><td>Two abnormal vitals together</td><td>–</td><td>Red</td></tr>
+    </table></div><p class="note">A yellow condition must last 20 seconds and a red one 10 seconds, so one bad sample never triggers the motor.</p></div></div>
+    <div class="grid"><div class="card"><h2>Connection</h2>
+      <p class="note">Leave empty to use the cloud database. To read the ESP32 directly on the same Wi-Fi, open this file from your computer and enter its address.</p>
+      <input id="local" placeholder="http://192.168.1.50/data" aria-label="ESP32 local address">
+      <button class="btn primary" id="save">Connect</button>
+    </div></div>
+  </section>
+</main>
+<footer>Student prototype for demonstration. Not a medical device and not a substitute for medical advice.</footer>
+
+<script>
+window.SMARTCARE_URL = "https://smartcare-fa803-default-rtdb.asia-southeast1.firebasedatabase.app/smartcare/latest.json";
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+/* ---------- Content ---------- */
+const LEVELS = {
+  green:{badge:"GREEN", title:"All good", buzz:"Motor stays silent", sum:"Readings are inside the expected range.",
+    list:["Keep the sensors snug on your skin","Drink water regularly, even in winter","Dress in layers for cool mornings and nights"]},
+  yellow:{badge:"YELLOW", title:"Pay attention", buzz:"2 short buzzes, repeats every 60 s", sum:"Something is slightly outside the range.",
+    list:["Stop, sit down and rest","Check sensor contact and stay still","Measure again after 5 minutes"]},
+  red:{badge:"RED", title:"Act now", buzz:"3 long buzzes, repeats every 10 s", sum:"A reading has crossed a serious limit.",
+    list:["Stop all activity and sit down","Tell someone nearby","Re-measure; if it stays or you feel unwell, get medical help"]}
+};
+const REASONS = {
+  "OK":["Your readings are within the expected range.", LEVELS.green.list],
+  "FEVER RANGE":["Skin temperature is 38 °C or higher.",["Stop activity and rest","Drink water and remove extra warm layers","Confirm with a clinical thermometer","See a doctor if it stays high or you feel unwell"]],
+  "BODY TEMP HIGH":["Skin temperature is a little raised (37.5 °C or more).",["Rest in a comfortable room","Drink some water","Check again in 15 minutes"]],
+  "SKIN TEMP LOW":["Your skin reads cool (below 31 °C).",["Put on warm clothes and cover your hands","Move away from wind or a cold floor","Keep the temperature sensor flat against the skin","Check again in 10 minutes"]],
+  "HEART RATE VERY HIGH":["Heart rate is above 130 BPM.",["Stop moving and sit down","Breathe slowly: in for 4 seconds, out for 6","Re-measure after 2 minutes, holding the finger still","Get medical help if it stays this high"]],
+  "HEART RATE HIGH":["Heart rate is above 100 BPM.",["Sit and rest for 5 minutes","Avoid tea, coffee and smoking for now","Drink water and measure again"]],
+  "HEART RATE VERY LOW":["Heart rate is below 40 BPM.",["Sit or lie down safely","Re-seat your finger and measure again","If you feel faint or weak, get medical help now"]],
+  "HEART RATE LOW":["Heart rate is below 50 BPM.",["Rest and measure again","This can be normal for very fit people","See a doctor if you feel dizzy or tired"]],
+  "SPO2 VERY LOW":["Blood oxygen is 88% or lower.",["Sit upright and take slow, deep breaths","Warm your hand, rest the finger still and re-measure","If it stays low, go to a hospital now"]],
+  "SPO2 LOW":["Blood oxygen is 92% or lower.",["Warm your hands, because cold fingers can read low","Rest your finger flat and keep still","Measure again and contact a doctor if it stays low"]],
+  "HEAT STRESS":["It is very hot and your body is showing strain.",["Move to a cool, shaded place now","Loosen clothing and drink water","Cool your neck and arms with a wet cloth","Get help if you feel confused or faint"]],
+  "MULTIPLE VITALS ABNORMAL":["Two or more vital signs are outside the range together.",["Stop and sit down","Tell someone nearby","Re-check finger and skin sensor placement","If readings stay abnormal, get medical help"]],
+  "HOT SURROUNDINGS":["The room is 32 °C or hotter.",["Turn on a fan or move somewhere cooler","Drink water","Wear light, loose clothing"]],
+  "COLD SURROUNDINGS":["The room is 15 °C or colder.",["Add a warm layer","Cover your head and hands","Have a warm drink"]],
+  "MANUAL TEST":["Motor test started from the Serial Monitor. These are not sensor alerts.",["Feel the vibration pattern on the band","Type 0 in the Serial Monitor to return to automatic"]]
+};
+const STATE = { // sensor verdict -> [label, colour]
+  ok:["Normal","green"], low:["Low","yellow"], high:["High","yellow"], fever:["Fever range","red"],
+  vhigh:["Very high","red"], vlow:["Very low","red"], cold:["Cold","yellow"], hot:["Hot","yellow"],
+  contact:["Touch the sensor",""], settling:["Settling…",""], nofinger:["Place finger",""], measuring:["Measuring…",""], off:["Sensor offline",""]
+};
+const VITALS = [ // key, name, unit, decimals, state key, range text
+  ["heartRate","Heart rate","BPM",0,"hr","Normal 50–100"],
+  ["spo2","Blood oxygen","%",0,"spo2","Normal above 92"],
+  ["bodyTemp","Skin temperature","°C",1,"body","Normal 31–37.4"],
+  ["envTemp","Room temperature","°C",1,"env","Winter usual 19–25"],
+  ["humidity","Humidity","%",0,null,"Information only"]
+];
+const DEMO = {
+  green:{risk:"GREEN",reason:"OK",readings:{heartRate:76,spo2:98,bodyTemp:33.8,envTemp:22.4,humidity:61},state:{hr:"ok",spo2:"ok",body:"ok",env:"ok"}},
+  yellow:{risk:"YELLOW",reason:"HEART RATE HIGH",readings:{heartRate:112,spo2:96,bodyTemp:34.1,envTemp:23,humidity:60},state:{hr:"high",spo2:"ok",body:"ok",env:"ok"}},
+  red:{risk:"RED",reason:"SPO2 VERY LOW",readings:{heartRate:104,spo2:86,bodyTemp:34,envTemp:21,humidity:66},state:{hr:"high",spo2:"vlow",body:"ok",env:"ok"}}
+};
+
+/* ---------- State ---------- */
+let packet = null, lastAt = 0, demo = "", samples = [], events = [];
+try { events = JSON.parse(store.get("sc_events") || "[]"); } catch {}
+let lastKey = events.length ? events[0].level + events[0].reason : "";
+
+const live = () => packet && Date.now() - lastAt < 8000;
+
+/* ---------- Render ---------- */
+$("vitals").innerHTML = VITALS.map(([k,n,u,,,r]) =>
+  `<div class="card v"><small>${n}</small><div class="num"><span id="n-${k}">--</span><i>${u}</i></div>
+   <span class="chip" id="c-${k}">No data</span><svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline id="s-${k}" fill="none" stroke="#0f6e66" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><em>${r}</em></div>`).join("");
+$("levels").innerHTML = Object.entries(LEVELS).map(([k,l]) =>
+  `<div class="card lv ${k}" id="lv-${k}"><h3>${l.badge} · ${l.title}</h3><p>${l.sum}</p><ul>${l.list.map(x=>`<li>${x}</li>`).join("")}</ul><div class="buzz">📳 ${l.buzz}</div></div>`).join("");
+
+function spark(key){
+  const v = samples.slice(-60).map(s => s[key]).filter(x => typeof x === "number");
+  if (demo || v.length < 2) return "";
+  const lo = Math.min(...v), span = Math.max(...v) - lo || 1;
+  return v.map((x,i) => `${(i/(v.length-1)*100).toFixed(1)},${(27-(x-lo)/span*24).toFixed(1)}`).join(" ");
+}
+
+function render(){
+  const p = demo ? DEMO[demo] : (live() ? packet : null);
+  const link = $("link");
+  link.className = "link " + (demo ? "demo" : p ? "on" : "off");
+  $("linkText").textContent = demo ? "Preview (simulated)" : p ? "Live" :
+    packet ? "Device offline since " + new Date(lastAt || packet.ts || Date.now()).toLocaleTimeString() : "Waiting for device";
+
+  const old = p && !p.state;
+  $("banner").hidden = !old;
+  if (old) $("banner").textContent = "The device is still running the old firmware. Upload version 6 so the vibration and this screen stay in step.";
+
+  let level = "none", badge = "WAITING", title = "Waiting for the device", why = "Power the ESP32 and check its Wi-Fi.", reason = null;
+  if (p && !old) {
+    level = String(p.risk).toLowerCase(); reason = p.reason;
+    const s = p.state, anyVital = ![s.hr, s.spo2, s.body].every(x => ["nofinger","measuring","contact","off","settling"].includes(x));
+    if (level === "green" && !anyVital) {
+      level = "none"; badge = "READY"; title = "Put on the sensors";
+      why = "Rest a fingertip on the pulse sensor and hold the temperature sensor against your skin. The motor stays silent.";
+    } else if (LEVELS[level]) {
+      badge = LEVELS[level].badge; title = LEVELS[level].title; why = (REASONS[reason] || REASONS.OK)[0];
+    }
+  }
+  document.body.dataset.level = level;
+  $("badge").textContent = badge; $("title").textContent = title; $("why").textContent = why;
+
+  const m = $("motor"), snooze = p && p.snoozeSec > 0;
+  m.className = "motor" + (!snooze && (level === "yellow" || level === "red") ? " buzz-" + level : "");
+  $("motorTitle").textContent = !p || old ? "Wristband motor" : snooze ? "Snoozed" : (level === "yellow" || level === "red") ? "Vibration alert" : "Silent";
+  $("motorText").textContent = !p || old ? "No data yet" : snooze ? `Muted for ${Math.floor(p.snoozeSec/60)}:${String(p.snoozeSec%60).padStart(2,"0")}` :
+    LEVELS[level] && level !== "green" ? LEVELS[level].buzz + ". Press BOOT to snooze." : "No alert";
+
+  const steps = level === "none" ? ["Switch on the device and wait for “Live”","Place a fingertip flat on the MAX30102 and keep still","Hold the MAX30205 against your skin for about a minute"]
+    : (REASONS[reason] || REASONS.OK)[1];
+  $("todo").innerHTML = steps.map(x => `<li>${x}</li>`).join("");
+  const urgent = level === "red" && reason !== "MANUAL TEST";
+  $("urgent").hidden = !urgent;
+  if (urgent) $("urgent").textContent = "Chest pain, trouble breathing, fainting, confusion or blue lips? Call 999 now. For health advice call 16263.";
+
+  for (const [k,, ,d,sk] of VITALS) {
+    const val = p && p.readings ? p.readings[k] : null;
+    $("n-"+k).textContent = typeof val === "number" ? val.toFixed(d) : "--";
+    const st = sk ? STATE[p && p.state ? p.state[sk] : ""] : (typeof val === "number" ? ["Measured","green"] : null);
+    $("c-"+k).textContent = st ? st[0] : "No data";
+    $("c-"+k).className = "chip " + (st ? st[1] : "");
+    $("s-"+k).setAttribute("points", spark(k));
+  }
+  for (const k in LEVELS) $("lv-"+k).classList.toggle("now", k === level);
+}
+
+function renderEvents(){
+  $("events").innerHTML = events.length ? events.map(e =>
+    `<tr><td>${new Date(e.t).toLocaleString()}</td><td><span class="chip ${e.level.toLowerCase()}">${e.level}</span></td><td>${(REASONS[e.reason]||[e.reason])[0]}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="note">No alerts yet. Changes in alert level appear here.</td></tr>`;
+}
+
+/* ---------- Incoming data ---------- */
+let lastSeq = null;
+function receive(d, first){
+  if (!d || !d.readings) return;
+  if (d.seq === lastSeq && d.risk === packet?.risk && d.ts === packet?.ts) return;
+  // The first cloud message may be left over from an earlier session.
+  const stale = first && d.ts && Math.abs(Date.now() - d.ts) > 20000;
+  packet = d; lastSeq = d.seq;
+  if (!stale) {
+    lastAt = Date.now();
+    samples.push({t:lastAt, risk:d.risk, ...d.readings});
+    if (samples.length > 3600) samples.shift();
+    const key = d.risk + d.reason;
+    if (d.state && key !== lastKey && !(d.risk === "GREEN" && !events.length)) {
+      events.unshift({t:lastAt, level:d.risk, reason:d.reason}); events = events.slice(0,100);
+      store.set("sc_events", JSON.stringify(events)); renderEvents();
+    }
+    lastKey = key;
+  }
+  render();
+}
+
+/* ---------- Connection: live stream from Firebase, polling as backup ---------- */
+let source = null, timer = null, generation = 0;
+function connect(){
+  const gen = ++generation;
+  source?.close(); source = null; clearTimeout(timer);
+  packet = null; lastAt = 0; lastSeq = null;
+  const local = (store.get("sc_local") || "").trim();
+  const url = local || window.SMARTCARE_URL;
+  let streamAt = 0, first = true;
+
+  if (!local && "EventSource" in window) {
+    source = new EventSource(url);
+    source.addEventListener("put", e => {
+      try { const m = JSON.parse(e.data); streamAt = Date.now(); if (m.path === "/") { receive(m.data, first); first = false; } } catch {}
+    });
+    source.addEventListener("keep-alive", () => { streamAt = Date.now(); });
+  }
+  (async function poll(){
+    if (gen !== generation) return;
+    if (local || Date.now() - streamAt > 6000 && !live()) {
+      try {
+        const r = await fetch(url, {cache:"no-store", signal:AbortSignal.timeout(3000)});
+        if (r.ok && gen === generation) {
+          const d = await r.json();
+          // Without server time (local mode) a changing counter proves the data is fresh.
+          if (d && (d.seq !== lastSeq || !packet)) { receive(d, !local && first); first = false; }
+        }
+      } catch {}
+    }
+    if (gen === generation) timer = setTimeout(poll, local ? 1000 : 2000);
+  })();
+}
+
+/* ---------- Controls ---------- */
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+  for (const n of ["monitor","history","about"]) $("tab-"+n).hidden = n !== b.dataset.tab;
+});
+document.querySelectorAll("[data-demo]").forEach(b => b.onclick = () => {
+  demo = b.dataset.demo;
+  document.querySelectorAll("[data-demo]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+$("local").value = store.get("sc_local") || "";
+$("save").onclick = () => { store.set("sc_local", $("local").value.trim()); connect(); document.querySelector('[data-tab="monitor"]').click(); };
+$("clear").onclick = () => { events = []; lastKey = ""; store.set("sc_events","[]"); renderEvents(); };
+$("csv").onclick = () => {
+  const cols = ["heartRate","spo2","bodyTemp","envTemp","humidity"];
+  const csv = ["time,risk," + cols.join(","), ...samples.map(s => [new Date(s.t).toISOString(), s.risk, ...cols.map(c => s[c] ?? "")].join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "smartcare-readings.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+renderEvents(); render(); connect(); setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>
